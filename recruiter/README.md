@@ -1,44 +1,37 @@
-# Saber Admin Dashboard
+# Saber Recruiter
 
-The **Saber Admin Dashboard** is a comprehensive internal tool designed to manage the Saber recruitment platform. It provides administrators with powerful capabilities to oversee recruiter activities, monitor system performance, and leverage AI-driven insights to optimize the hiring process.
+[![CI](https://github.com/saber-intel/saber-recruiter/actions/workflows/ci.yml/badge.svg)](https://github.com/saber-intel/saber-recruiter/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## Features
+React admin dashboard for the Saber recruitment platform: jobs, applications, company profile, and recruiter analytics.
 
-- **Recruiter Management**: Onboard, verify, and manage recruiter profiles and permissions.
-- **Analytics & Reporting**: Real-time dashboards for tracking key metrics like job postings, candidate applications, and system usage.
-- **AI Integration**: Leverage AI tools for candidate matching analysis and system optimization.
-- **Role-Based Access Control**: Secure access management for different administrative roles.
+**Live:** [https://saber-admin-dashboard.vercel.app](https://saber-admin-dashboard.vercel.app)
 
-## Tech Stack
+![Saber recruiter landing page](docs/screenshot.png)
 
-- **Frontend Framework**: [React](https://react.dev/) + [Vite](https://vitejs.dev/)
-- **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **State Management**: [TanStack Query](https://tanstack.com/query/latest)
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **Routing**: [React Router](https://reactrouter.com/)
+## Run locally
 
-## Getting Started
+```bash
+cp .env.example .env
+npm install
+npm run dev
+```
 
-1.  **Install Dependencies**:
-    ```bash
-    npm install
-    ```
+Open [http://localhost:5173](http://localhost:5173). Point `VITE_API_BASE_URL` at a running Saber API (defaults to `http://localhost:3000`).
 
-2.  **Run Development Server**:
-    ```bash
-    npm run dev
-    ```
+```bash
+npm run build
+npm run preview
+```
 
-3.  **Build for Production**:
-    ```bash
-    npm run build
-    ```
+## Stack
 
-## Project Structure
+React 19, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Recharts, Framer Motion / GSAP.
 
-- `src/components`: Reusable UI components.
-- `src/pages`: Page components for application routes.
-- `src/hooks`: Custom React hooks.
-- `src/types`: TypeScript type definitions.
-- `src/lib`: Utility functions and configurations.
+## Tests
+
+No automated test suite yet. Smoke-check with `npm run build` and `npm run preview`.
+
+## License
+
+MIT
