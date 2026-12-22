@@ -1,0 +1,23 @@
+name: recruiter
+
+on:
+  push:
+    paths: ["recruiter/**", ".github/workflows/recruiter.yml"]
+  pull_request:
+    paths: ["recruiter/**", ".github/workflows/recruiter.yml"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: recruiter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: recruiter/package-lock.json
+      - run: npm ci
+      - run: npm run build
