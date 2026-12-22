@@ -400,6 +400,14 @@ export const recruiterSwipe = async (
     const candidate_id = target_user_id;
     const userId = (req.user as any)?.id; // Recruiter
 
+    const ownedJob = await prisma.job.findFirst({
+      where: { id: job_id, company: { recruiter_id: userId } },
+      select: { id: true },
+    });
+    if (!ownedJob) {
+      return res.status(404).json({ error: "Job not found or unauthorized" });
+    }
+
     let matchCreated = false;
     let matchDetails: any = null;
 

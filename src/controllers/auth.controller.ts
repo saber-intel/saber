@@ -57,9 +57,13 @@ export const handleOAuthCallbackGET = async (
     }
 
     // Redirect to frontend with auth code and state
-    return res.redirect(
-      `${targetFrontend}/auth/callback?code=${code}${state ? `&state=${state}` : ""}`,
-    );
+    if (!config.allowedOrigins.includes(targetFrontend)) {
+      targetFrontend = config.candidateFrontendUrl;
+    }
+    const params = new URLSearchParams();
+    if (typeof code === "string") params.set("code", code);
+    if (typeof state === "string") params.set("state", state);
+    return res.redirect(`${targetFrontend}/auth/callback?${params.toString()}`);
   } catch (error) {
     next(error);
   }

@@ -30,7 +30,14 @@ app.use(
 app.use((req: Request, res: Response, next: NextFunction) => {
   const origin = req.get("origin");
   const referer = req.get("referer");
-  const potentialOrigin = origin || (referer ? new URL(referer).origin : null);
+  let potentialOrigin: string | null = origin || null;
+  if (!potentialOrigin && referer) {
+    try {
+      potentialOrigin = new URL(referer).origin;
+    } catch {
+      potentialOrigin = null;
+    }
+  }
 
   if (potentialOrigin && config.allowedOrigins.includes(potentialOrigin)) {
     res.cookie("saber_origin", potentialOrigin, {

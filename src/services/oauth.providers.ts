@@ -21,7 +21,8 @@ export const getGoogleProfile = async (code: string, redirectUri: string): Promi
   return {
     provider: 'google',
     id: profile.id,
-    email: profile.email,
+    // Only trust verified emails: they drive account linking and admin promotion.
+    email: profile.verified_email ? profile.email : null,
     displayName: profile.name,
     photos: profile.picture ? [{ value: profile.picture }] : [],
     accessToken: tokenData.access_token,
@@ -101,7 +102,7 @@ export const getLinkedinProfile = async (code: string, redirectUri: string): Pro
   return {
     provider: 'linkedin',
     id: user.sub,
-    email: user.email,
+    email: user.email_verified ? user.email : null,
     displayName: user.name,
     photos: user.picture ? [{ value: user.picture }] : [],
     accessToken,

@@ -117,7 +117,7 @@ def run_engine():
     for index, user in df_users.iterrows():
         user_id = user["user_id"]
         user_intent = user["intent_text"]
-        user_constraints = user.get("constraints", {})
+        user_constraints = user.get("constraints") or {}
 
         if not user_intent.strip():
             print(f"[WARN] User {user_id} has empty intent text. Skipping.")
@@ -135,7 +135,7 @@ def run_engine():
         for idx, score in enumerate(cosine_scores):
             job = df_jobs.iloc[idx]
             job_id = job["job_id"]
-            job_constraints = job.get("constraints", {})
+            job_constraints = job.get("constraints") or {}
 
             if job_id in seen_jobs:
                 continue
@@ -147,14 +147,14 @@ def run_engine():
 
             # location check
             if not user_constraints.get("remote_only", False):
-                user_locs = [l.lower() for l in user_constraints.get("preferred_locations", [])]
-                job_loc = job_constraints.get("location", "").lower()
+                user_locs = [l.lower() for l in (user_constraints.get("preferred_locations") or [])]
+                job_loc = (job_constraints.get("location") or "").lower()
                 if job_loc and job_loc not in user_locs:
                     continue
 
             
             # salary check
-            user_salary = user_constraints.get("preferred_salary", 0)
+            user_salary = user_constraints.get("preferred_salary") or 0
             job_salary_range = job_constraints.get("salary_range", [0, 0])
             if isinstance(job_salary_range, list) and len(job_salary_range) == 2:
                 if user_salary > job_salary_range[1]: continue
@@ -183,7 +183,8 @@ def run_engine():
                     "predicted_match_score": top_matches[0]["score"],
                     "affinity_clusters": []
                 },
-                "supression_rules": {
+                "negative_signals": {},
+                "suppression_rules": {
                     "cooldown_job_ids": [m["job_id"] for m in top_matches]
                 }
             }

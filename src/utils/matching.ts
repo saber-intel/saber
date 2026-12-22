@@ -66,8 +66,15 @@ export function splitRecommended<T>(
 
 export type FeedJob = {
   skills_required: string[];
-  constraints_json: ConstraintMap | null;
+  /** Raw JSON column value (Prisma JsonValue); validated at runtime by toConstraintMap. */
+  constraints_json: unknown;
 };
+
+function toConstraintMap(value: unknown): ConstraintMap {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? (value as ConstraintMap)
+    : {};
+}
 
 /**
  * Rank a job pool for a candidate: constraint filter + skill score + recommend split.
@@ -82,7 +89,7 @@ export function rankJobsForCandidate<T extends FeedJob>(
   const nonMatches: T[] = [];
 
   for (const job of jobs) {
-    const jobConstraints = (job.constraints_json as ConstraintMap) || {};
+    const jobConstraints = toConstraintMap(job.constraints_json);
     const score = scoreSkillOverlap(userSkills, job.skills_required);
     if (matchesAllConstraints(userConstraints, jobConstraints)) {
       constraintMatches.push({ job, score });
