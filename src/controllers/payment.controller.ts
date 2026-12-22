@@ -91,13 +91,32 @@ export const verifyPayment = async (
       .update(body.toString())
       .digest("hex");
 
-    if (expectedSignature !== razorpay_signature) {
+    const expectedBuf = Buffer.from(expectedSignature);
+    const givenBuf = Buffer.from(razorpay_signature);
+    if (
+      expectedBuf.length !== givenBuf.length ||
+      !crypto.timingSafeEqual(expectedBuf, givenBuf)
+    ) {
       return res.status(400).json({ error: "Invalid payment signature" });
     }
 
+    // The order must belong to this user and the paid amount must match the
+    // requested plan, otherwise a cheap order could be verified as a pricier plan.
+    const payment = await prisma.payment.findFirst({
+      where: { razorpay_order_id, user_id: userId },
+    });
+    if (!payment) {
+      return res.status(404).json({ error: "Order not found" });
+    }
+    if (Math.round(payment.amount * 100) !== PLAN_PRICES[plan]) {
+      return res
+        .status(400)
+        .json({ error: "Plan does not match the paid order" });
+    }
+
     // Update Payment Status
-    await prisma.payment.updateMany({
-      where: { razorpay_order_id },
+    await prisma.payment.update({
+      where: { id: payment.id },
       data: {
         status: "captured",
         razorpay_payment_id,

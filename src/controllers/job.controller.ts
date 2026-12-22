@@ -50,8 +50,12 @@ export const getFeed = async (
       take: 200, // Increased pool for better splitting
     });
 
-    const userConstraints =
-      (user.constraints_json as Record<string, unknown>) || {};
+    const userConstraints: Record<string, unknown> =
+      user.constraints_json !== null &&
+      typeof user.constraints_json === "object" &&
+      !Array.isArray(user.constraints_json)
+        ? (user.constraints_json as Record<string, unknown>)
+        : {};
     const { recommended, remaining } = rankJobsForCandidate(
       jobsPool,
       user.skills.map((s) => s.name),
