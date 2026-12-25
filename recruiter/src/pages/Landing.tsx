@@ -1,175 +1,34 @@
-import { useRef } from "react";
 import Navbar from "../components/landing/Navbar";
-import VideoPlayer from "@/components/ui/video-player";
-
 import CallToAction from "../components/landing/CallToAction";
 import Footer from "../components/landing/Footer";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FeaturesSectionWithHoverEffects } from "@/components/ui/feature-section-with-hover-effects";
-import CircularTestimonials from "@/components/ui/circular-testimonials";
 import Hero from "@/components/landing/Hero";
 
-gsap.registerPlugin(ScrollTrigger);
-
-const developers = [
-  {
-    quote:
-      "Architecture isn't just about code; it's about building scalable, resilient systems that can handle the future of recruitment data.",
-    name: "Sree Charan Desu",
-    designation: "Backend & Architecture",
-    src: "/sreecharan.jpg",
-    linkedin: "https://www.linkedin.com/in/sreecharan-desu/",
-  },
-  {
-    quote:
-      "We're crafting an interface that feels invisible, letting the user focus purely on the talent without distraction.",
-    name: "Bhanu Prakash Alahari",
-    designation: "Frontend Engineering",
-    src: "/bhanu.png",
-    linkedin: "https://www.linkedin.com/in/alahari-bhanu-prakash-43aa4b2b9/",
-  },
-  {
-    quote:
-      "Our recommendation engine sees potential where others see keywords, matching candidates to roles they were born for.",
-    name: "Anand Velpuri",
-    designation: "Recommendation Engine & App Dev",
-    src: "/anand.png",
-    linkedin: "https://www.linkedin.com/in/anand-velpuri/",
-  },
-  {
-    quote:
-      "Security is paramount. We ensure every piece of candidate data is encrypted and protected with industry-leading standards.",
-    name: "Seeta Ram Damarla",
-    designation: "Database Encryption",
-    src: "/seetaram.jpg",
-    linkedin: "https://www.linkedin.com/in/seetharamdamarla/",
-  },
-];
-
-const VideoSection = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLDivElement>(null);
-
-  useGSAP(
-    () => {
-      gsap.fromTo(
-        videoRef.current,
-        {
-          scale: 0.9,
-          opacity: 0,
-          y: 50,
-        },
-        {
-          scale: 1,
-          opacity: 1,
-          y: 0,
-          duration: 1.5,
-          ease: "power3.out",
-          force3D: true,
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top 70%",
-            end: "center center",
-            toggleActions: "play none none reverse",
-          },
-        },
-      );
-    },
-    { scope: containerRef },
-  );
-
-  return (
-    <div ref={containerRef} className="w-full px-4 py-24 flex justify-center">
-      <div
-        ref={videoRef}
-        className="w-full max-w-[1400px] will-change-transform"
-      >
-        <VideoPlayer
-          src="https://drive.google.com/file/d/1wlyKtv9BOaXuoXI2y2bfgY8PGny1ROR4/view?usp=drivesdk"
-          className="w-full"
-        />
-      </div>
-    </div>
-  );
-};
-
 export default function Landing() {
-  const developersSectionRef = useRef<HTMLElement>(null);
-
-  useGSAP(
-    () => {
-      gsap.fromTo(
-        developersSectionRef.current,
-        {
-          opacity: 0,
-          y: 50,
-        },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 1.5,
-          ease: "power3.out",
-          force3D: true,
-          scrollTrigger: {
-            trigger: developersSectionRef.current,
-            start: "top 70%",
-            end: "center center",
-            toggleActions: "play none none reverse",
-          },
-        },
-      );
-    },
-    { scope: developersSectionRef },
-  );
-
   return (
-    <div className="min-h-screen bg-white selection:bg-blue-100 selection:text-blue-900">
+    <div className="min-h-screen bg-white text-neutral-950">
       <Navbar />
       <Hero />
-      <VideoSection />
-      <div className="w-full px-4">
-        <FeaturesSectionWithHoverEffects />
-      </div>
-
-      {/* Developers Section */}
-      <section
-        ref={developersSectionRef}
-        className="py-24 bg-white relative will-change-transform"
-      >
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-neutral-900 to-neutral-500 mb-4">
-              Meet the Developers
-            </h2>
-            <p className="text-neutral-600 text-lg">
-              The minds behind the future of hiring.
+      <FeaturesSectionWithHoverEffects />
+      <section className="border-b border-neutral-200">
+        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 sm:px-8 lg:grid-cols-2">
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight">For recruiters</h2>
+            <p className="mt-3 text-neutral-600 leading-relaxed">
+              Create a company profile, post a role, and review candidates by intent
+              and skills. You see identity only after a mutual match.
             </p>
           </div>
-
-          <div className="flex justify-center">
-            <CircularTestimonials
-              testimonials={developers}
-              autoplay={true}
-              colors={{
-                name: "#171717",
-                designation: "#525252",
-                testimony: "#404040",
-                arrowBackground: "#e5e5e5",
-                arrowForeground: "#171717",
-                arrowHoverBackground: "#3b82f6",
-              }}
-              fontSizes={{
-                name: "28px",
-                designation: "20px",
-                quote: "20px",
-              }}
-            />
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight">For candidates</h2>
+            <p className="mt-3 text-neutral-600 leading-relaxed">
+              Candidate matching lives in the Saber mobile app. This site is the
+              recruiter workspace. The same privacy rule applies: names stay hidden
+              until both sides match.
+            </p>
           </div>
         </div>
       </section>
-
       <CallToAction />
       <Footer />
     </div>

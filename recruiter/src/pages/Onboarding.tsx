@@ -30,7 +30,7 @@ export default function Onboarding() {
 
     const submitCompany = async () => {
         if (!companyData.name || !companyData.website) {
-            alert("Please fill in all company details.");
+            alert("Enter the company name and website.");
             return;
         }
         try {
@@ -46,13 +46,13 @@ export default function Onboarding() {
             setStep('recruiter-job');
         } catch (e: any) {
             console.error("Onboarding failed", e);
-            alert(e.response?.data?.error || "Failed to complete step.");
+            alert(e.response?.data?.error || "The company profile could not be saved.");
         } finally { setLoading(false); }
     };
 
     const submitJob = async () => {
         if (!jobData.problem_statement || !jobData.skills) {
-            alert("Please fill in the job details.");
+            alert("Enter the problem statement and required skills.");
             return;
         }
         try {
@@ -75,7 +75,7 @@ export default function Onboarding() {
             window.location.href = '/';
         } catch (e: any) {
             console.error(e);
-            alert(e.response?.data?.error || "Failed to post job.");
+            alert(e.response?.data?.error || "The role could not be posted.");
         } finally { setLoading(false); }
     };
 
@@ -96,16 +96,16 @@ export default function Onboarding() {
 
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-50 border border-gray-100 text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-6">
                         <Sparkles size={12} className="text-black" />
-                        <span>Onboarding Experience</span>
+                        <span>Workspace setup</span>
                     </div>
 
                     <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-gray-900 mb-4 font-outfit">
-                        {step === 'recruiter-company' ? "Set up your workspace" : "Post your first challenge"}
+                        {step === 'recruiter-company' ? "Set up your company" : "Post your first role"}
                     </h1>
                     <p className="text-gray-500 text-sm md:text-base max-w-[400px] mx-auto leading-relaxed">
                         {step === 'recruiter-company'
-                            ? "Welcome to Saber. Let's start by establishing your company's professional profile."
-                            : "Describe the technical hurdles your team is facing. We'll find candidates who can clear them."}
+                            ? "Add the company candidates will match with. Names stay hidden until both sides agree."
+                            : "Describe the work, the constraints, and the skills the role needs."}
                     </p>
                 </header>
 
@@ -183,7 +183,7 @@ export default function Onboarding() {
                             <div className="space-y-6">
                                 <div className="group">
                                     <label className="block text-[12px] font-semibold text-gray-900 mb-2.5 ml-1 transition-colors group-focus-within:text-black">
-                                        The Problem Statement
+                                        Problem the role solves
                                     </label>
                                     <textarea
                                         className="w-full min-h-[140px] p-5 rounded-2xl bg-gray-50 border border-transparent focus:bg-white focus:border-gray-200 focus:ring-4 focus:ring-gray-50 transition-all outline-none text-sm placeholder:text-gray-400 resize-none leading-relaxed"
@@ -223,7 +223,7 @@ export default function Onboarding() {
                                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                                 ) : (
                                     <>
-                                        Finish & Publish Job
+                                        Publish role
                                         <Check size={18} />
                                     </>
                                 )}
@@ -249,7 +249,7 @@ export default function Onboarding() {
                     </div>
 
                     <p className="text-[11px] text-gray-400 text-center tracking-wide uppercase font-bold">
-                        Professional Recruitment Experience
+                        Names stay hidden until both sides match
                     </p>
                 </footer>
             </div>

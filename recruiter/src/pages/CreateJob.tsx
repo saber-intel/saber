@@ -60,7 +60,7 @@ export default function CreateJob() {
         setCompanyId(company.id);
       } else if (!isEdit) {
         const confirmCreate = window.confirm(
-          "You need to create a company profile before posting a job. Would you like to create one now?",
+          "Create a company profile before posting a role. Open company settings now?",
         );
         if (confirmCreate) {
           navigate("/company");
@@ -124,11 +124,10 @@ export default function CreateJob() {
     setLoading(true);
     setError(null);
 
-    const activeCompanyId =
-      companyId || prompt("Please enter your Company ID:");
+    const activeCompanyId = companyId;
 
     if (!activeCompanyId) {
-      setError("Company ID is required.");
+      setError("Create a company profile before posting a role.");
       setLoading(false);
       return;
     }
@@ -161,7 +160,7 @@ export default function CreateJob() {
       navigate("/jobs");
     } catch (err) {
       const errorMsg =
-        (err as ApiError).response?.data?.error || "Failed to save job";
+        (err as ApiError).response?.data?.error || "The role could not be saved.";
       setError(errorMsg);
     } finally {
       setLoading(false);
@@ -172,12 +171,12 @@ export default function CreateJob() {
     <div className="max-w-3xl mx-auto py-8">
       <div className="mb-12">
         <h1 className="text-3xl font-bold tracking-tighter text-foreground">
-          {isEdit ? "Refine Challenge" : "Create Challenge"}
+          {isEdit ? "Edit role" : "Post a role"}
         </h1>
         <p className="text-sm text-gray-500 mt-2 font-normal">
           {isEdit
-            ? "Updating technical specifications for high-fidelity discovery."
-            : "Define a technical problem, not a job description."}
+            ? "Update the problem, constraints, and skills for this role."
+            : "Describe the work, the constraints, and the skills candidates should match."}
         </p>
       </div>
 
@@ -192,19 +191,18 @@ export default function CreateJob() {
         {!companyId && (
           <div className="bg-gray-50 rounded-md p-6 border border-black/10 flex flex-col gap-3">
             <label className="text-sm font-bold text-black uppercase tracking-widest">
-              Workspace Context Required
+              Company profile required
             </label>
             <input
               type="text"
               value={companyId || ""}
               onChange={(e) => setCompanyId(e.target.value)}
               className="input-base"
-              placeholder="Enter Company UUID manually"
+              placeholder="Company ID"
               autoFocus
             />
             <p className="text-xs text-gray-500">
-              Workspace ID could not be auto-detected. Please provide it to
-              continue.
+              Open Company and save a profile, then return here.
             </p>
           </div>
         )}
@@ -219,7 +217,7 @@ export default function CreateJob() {
               <div className="relative">
                 <div className="flex justify-between items-center mb-3">
                   <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-widest">
-                    Technical Problem Statement
+                    Problem this role solves
                   </label>
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-bold text-gray-500 uppercase tracking-tighter">
@@ -258,7 +256,7 @@ export default function CreateJob() {
                     <div className="absolute bottom-4 right-4 animate-in fade-in slide-in-from-right-4">
                       <p className="text-[10px] text-black font-bold uppercase tracking-tight flex items-center gap-2 bg-white px-3 py-1.5 rounded border border-black/10">
                         <AlertCircle size={10} />
-                        Low-signal alerts. Add more technical depth.
+                        Add more detail so candidates can judge fit.
                       </p>
                     </div>
                   )}
@@ -266,7 +264,7 @@ export default function CreateJob() {
                   <div className="absolute bottom-4 right-4 animate-in fade-in slide-in-from-right-4">
                     <p className="text-[10px] text-black font-bold uppercase tracking-tight flex items-center gap-2 bg-white px-3 py-1.5 rounded border border-black/10">
                       <Sparkles size={10} />
-                      High-Signal Achieved
+                        Enough detail to review
                     </p>
                   </div>
                 )}
@@ -512,8 +510,8 @@ export default function CreateJob() {
             {loading
               ? "Saving..."
               : isEdit
-                ? "Update Challenge"
-                : "Publish Challenge"}
+                ? "Save role"
+                : "Publish role"}
           </button>
         </div>
       </form>

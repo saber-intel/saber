@@ -16,6 +16,7 @@ export default function MyJobs() {
   const {
     data: jobs = [],
     isLoading: loading,
+    isError,
     refetch,
     isRefetching,
   } = useQuery({
@@ -37,7 +38,7 @@ export default function MyJobs() {
     },
     onError: (err) => {
       console.error("Delete failed", err);
-      alert("Failed to delete job");
+      window.alert("The role could not be deleted. Try again.");
     },
   });
 
@@ -56,7 +57,7 @@ export default function MyJobs() {
 
   const handleDelete = async (id: string) => {
     if (
-      window.confirm("Are you sure you want to delete this job? This action cannot be undone.")
+      window.confirm("Delete this role? This cannot be undone.")
     ) {
       deleteMutation.mutate(id);
     }
@@ -94,6 +95,24 @@ export default function MyJobs() {
 
   const activeFiltersCount = (filterStatus !== 'all' ? 1 : 0) + (skillFilter ? 1 : 0) + (minSalaryFilter ? 1 : 0);
 
+  if (isError) {
+    return (
+      <div className="rounded-2xl border border-neutral-200 px-6 py-16 text-center">
+        <h2 className="text-xl font-semibold tracking-tight">Roles could not be loaded</h2>
+        <p className="mt-2 text-sm text-neutral-500">
+          Check the API connection, then try again.
+        </p>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          className="mt-6 inline-flex h-10 items-center rounded-md bg-neutral-950 px-4 text-sm font-medium text-white"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <div className="animate-in fade-in duration-500">
@@ -120,10 +139,10 @@ export default function MyJobs() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
         <div>
           <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-gray-900 font-outfit">
-            Job Board
+            Roles
           </h2>
           <p className="text-gray-500 mt-2 font-medium max-w-md leading-relaxed">
-            Manage your organization's active challenges and technical signals.
+            Open roles that candidates can review. Names stay hidden until both sides match.
           </p>
         </div>
 
@@ -245,7 +264,7 @@ export default function MyJobs() {
             className="h-12 px-6 rounded-2xl bg-black text-white text-[13px] font-bold flex items-center gap-2.5 transition-all hover:bg-gray-800 hover:shadow-lg active:scale-[0.98] shadow-sm shadow-black/5"
           >
             <Plus size={18} strokeWidth={3} />
-            Post New Job
+            Post a role
           </Link>
         </div>
       </div>
@@ -260,16 +279,16 @@ export default function MyJobs() {
             <Briefcase className="text-gray-300" size={32} strokeWidth={1.5} />
           </div>
           <h2 className="text-2xl font-bold text-gray-900 tracking-tight mb-3">
-            {filterStatus === 'all' ? 'Your board is empty' : 'No matching jobs found'}
+            {filterStatus === 'all' ? 'No roles yet' : 'No roles match these filters'}
           </h2>
           <p className="text-gray-500 max-w-sm mx-auto font-medium leading-relaxed mb-10">
             {filterStatus === 'all'
-              ? "Start scouting for top-tier talent by publishing your first technical challenge."
-              : "Try adjusting your filters to see more results."}
+              ? "Post a role with the problem, constraints, and skills you need."
+              : "Clear a filter to see more roles."}
           </p>
           {filterStatus === 'all' && (
             <Link to="/jobs/new" className="h-12 px-10 rounded-2xl bg-black text-white font-bold flex items-center gap-2 hover:bg-gray-800 transition-all shadow-xl shadow-black/10">
-              Launch First Challenge
+              Post a role
             </Link>
           )}
         </motion.div>
@@ -355,7 +374,7 @@ export default function MyJobs() {
                 <div className="mt-auto pt-4 border-t border-gray-50 flex items-center justify-between">
                   <div className="text-[10px] font-semibold text-gray-400">
                     {/* Placeholder for application count if available */}
-                    View Details
+                    Candidates see intent and skills first
                   </div>
 
                   <div className="flex gap-2">

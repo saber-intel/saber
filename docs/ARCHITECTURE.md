@@ -470,7 +470,7 @@ cd saber-admin-dashboard
 Create `.env` in dashboard directory:
 ```env
 VITE_API_BASE_URL="https://saber-api-backend.vercel.app"
-VITE_OAUTH_REDIRECT_URI="https://saber-admin-dashboard.vercel.app/auth/callback"
+VITE_OAUTH_REDIRECT_URI="https://saber-api-backend.vercel.app/auth/oauth/callback"
 VITE_GOOGLE_CLIENT_ID="your-google-client-id"
 VITE_GITHUB_CLIENT_ID="your-github-client-id"
 VITE_LINKEDIN_CLIENT_ID="your-linkedin-client-id"
@@ -481,7 +481,7 @@ VITE_LINKEDIN_CLIENT_ID="your-linkedin-client-id"
 vercel --prod
 ```
 
-Production URL: `https://saber-admin-dashboard.vercel.app`
+Production URL: `https://saber.sreecharandesu.in`
 
 ---
 
@@ -556,7 +556,7 @@ This project is licensed under the MIT License.
 
 For issues, questions, or feature requests, please open an issue on GitHub.
 
-**Live Demo:** [https://saber-admin-dashboard.vercel.app](https://saber-admin-dashboard.vercel.app)
+**Recruiter site:** [https://saber.sreecharandesu.in](https://saber.sreecharandesu.in)
 
 **API Health:** [https://saber-api-backend.vercel.app/health](https://saber-api-backend.vercel.app/health)
 

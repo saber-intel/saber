@@ -1,8 +1,9 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-const requiredEnv = [
-  "DATABASE_URL",
+export const DATABASE_ENV = "DATABASE_URL";
+
+const requiredForAuth = [
   "JWT_SECRET",
   "GOOGLE_CLIENT_ID",
   "GOOGLE_CLIENT_SECRET",
@@ -11,35 +12,79 @@ const requiredEnv = [
   "LINKEDIN_CLIENT_ID",
   "LINKEDIN_CLIENT_SECRET",
   "BASE_URL",
-  "AI_INTERNAL_API_KEY",
-];
+  "ENCRYPTION_KEY",
+] as const;
 
-export const validateEnv = () => {
-  const missing = requiredEnv.filter((key) => !process.env[key]);
-  if (missing.length > 0) {
-    console.error(
-      "CRITICAL: Missing required environment variables:",
-      missing.join(", "),
-    );
-    process.exit(1);
+export type ConfigStatus = {
+  ready: boolean;
+  missing: string[];
+  warnings: string[];
+};
+
+export const getConfigStatus = (): ConfigStatus => {
+  const missing: string[] = [];
+  const warnings: string[] = [];
+
+  if (!process.env.DATABASE_URL) {
+    missing.push("DATABASE_URL");
   }
+
+  for (const key of requiredForAuth) {
+    if (!process.env[key]) {
+      missing.push(key);
+    }
+  }
+
+  if (!process.env.REDIS_URL) {
+    warnings.push("REDIS_URL");
+  }
+  if (!process.env.FRONTEND_URL) {
+    warnings.push("FRONTEND_URL");
+  }
+  if (!process.env.AI_INTERNAL_API_KEY) {
+    warnings.push("AI_INTERNAL_API_KEY");
+  }
+
+  return {
+    ready: missing.length === 0,
+    missing,
+    warnings,
+  };
+};
+
+export const isDatabaseConfigured = () => Boolean(process.env.DATABASE_URL);
+
+/** Log missing configuration. Never exits: serverless must stay up. */
+export const validateEnv = () => {
+  const status = getConfigStatus();
+  if (status.missing.length > 0) {
+    console.error(
+      "Saber is missing required environment variables:",
+      status.missing.join(", "),
+    );
+  }
+  if (status.warnings.length > 0) {
+    console.warn(
+      "Saber is missing optional environment variables:",
+      status.warnings.join(", "),
+    );
+  }
+  return status;
 };
 
 export const config = {
   port: process.env.PORT || 3000,
   baseUrl: process.env.BASE_URL || "http://localhost:3000",
-  // Support comma-separated origins for CORS
   allowedOrigins: process.env.FRONTEND_URL
-    ? process.env.FRONTEND_URL.split(",")
-    : ["http://localhost:5173"],
-  // Specific URLs for links
+    ? process.env.FRONTEND_URL.split(",").map((origin) => origin.trim())
+    : ["http://localhost:5173", "http://127.0.0.1:5173"],
   candidateFrontendUrl:
     process.env.CANDIDATE_FRONTEND_URL ||
-    process.env.FRONTEND_URL?.split(",")[0] ||
+    process.env.FRONTEND_URL?.split(",")[0]?.trim() ||
     "http://localhost:5173",
   recruiterFrontendUrl:
     process.env.RECRUITER_FRONTEND_URL ||
-    process.env.FRONTEND_URL?.split(",")[0] ||
+    process.env.FRONTEND_URL?.split(",")[0]?.trim() ||
     "http://localhost:5173",
   jwtSecret: process.env.JWT_SECRET as string,
   google: {
