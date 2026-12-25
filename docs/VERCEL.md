@@ -12,6 +12,10 @@ Production URLs:
 - Recruiter site: [https://saber.sreecharandesu.in](https://saber.sreecharandesu.in)
 - API: [https://saber-api-backend.vercel.app](https://saber-api-backend.vercel.app)
 
+Preview URL for `cursor/vercel-ready-23d8` (Ready; requires Vercel Authentication):
+
+- [https://saber-admin-dashboard-git-curs-dfe0bc-sreecharan-desus-projects.vercel.app](https://saber-admin-dashboard-git-curs-dfe0bc-sreecharan-desus-projects.vercel.app)
+
 Do not point the homepage domain at the API project. The root `vercel.json` sends every path to the API. `https://saber-admin-dashboard.vercel.app` is not the public recruiter URL.
 
 ## API project

@@ -6,6 +6,8 @@ Web app for recruiters: company profile, roles, applications, and matches.
 
 **API:** [https://saber-api-backend.vercel.app](https://saber-api-backend.vercel.app)
 
+**Preview** (`cursor/vercel-ready-23d8`, Ready): [https://saber-admin-dashboard-git-curs-dfe0bc-sreecharan-desus-projects.vercel.app](https://saber-admin-dashboard-git-curs-dfe0bc-sreecharan-desus-projects.vercel.app). Opening it requires Vercel Authentication. `https://saber-admin-dashboard.vercel.app` is not the public URL.
+
 Names stay hidden until both sides match.
 
 ## Run locally

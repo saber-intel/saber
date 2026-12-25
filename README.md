@@ -12,6 +12,14 @@ Saber matches candidates and recruiters by intent. Names stay hidden until both 
 
 The GitHub homepage is the recruiter site. `https://saber-admin-dashboard.vercel.app` is not the public URL; it currently redirects to a Vercel login page.
 
+## Preview
+
+The recruiter preview for `cursor/vercel-ready-23d8` is Ready:
+
+[https://saber-admin-dashboard-git-curs-dfe0bc-sreecharan-desus-projects.vercel.app](https://saber-admin-dashboard-git-curs-dfe0bc-sreecharan-desus-projects.vercel.app)
+
+Opening it requires Vercel Authentication. It is not the public recruiter URL.
+
 ## Run
 
 Needs Node.js 20+, PostgreSQL, and optionally Redis.
