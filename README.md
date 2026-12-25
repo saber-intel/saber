@@ -2,7 +2,15 @@
 
 Saber matches candidates and recruiters by intent. Names stay hidden until both sides match.
 
-App: [saber.sreecharandesu.in](https://saber.sreecharandesu.in)
+## Production
+
+| Surface | URL |
+| --- | --- |
+| Recruiter site | [https://saber.sreecharandesu.in](https://saber.sreecharandesu.in) |
+| API | [https://saber-api-backend.vercel.app](https://saber-api-backend.vercel.app) |
+| API health | [https://saber-api-backend.vercel.app/health](https://saber-api-backend.vercel.app/health) |
+
+The GitHub homepage is the recruiter site. `https://saber-admin-dashboard.vercel.app` is not the public URL; it currently redirects to a Vercel login page.
 
 ## Run
 
@@ -33,6 +41,8 @@ Open [http://localhost:5173](http://localhost:5173).
 ## Deploy
 
 Use two Vercel projects: API at the repository root, recruiter site with Root Directory `recruiter`. Settings and environment variables are in [docs/VERCEL.md](docs/VERCEL.md).
+
+The API needs Postgres through `DATABASE_URL`. Set that value in the Vercel project. Do not commit it.
 
 ## Layout
 
