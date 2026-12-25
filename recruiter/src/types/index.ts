@@ -22,7 +22,7 @@ export interface AuthContextType {
   user: User | null;
   token: string | null;
   login: (token: string) => void;
-  logout: () => void; // TODO: Add logout function
+  logout: () => void;
   refreshUser: () => Promise<void>;
   loading: boolean;
 }

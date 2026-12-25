@@ -11,11 +11,12 @@ interface Application {
   cover_note?: string;
   created_at: string;
   updated_at: string;
+  identity_revealed?: boolean;
   user: {
     id: string;
     name: string;
-    email: string;
-    photo_url?: string;
+    email?: string | null;
+    photo_url?: string | null;
     intent_text?: string;
     skills: Array<{
       name: string;
@@ -41,6 +42,7 @@ export default function Applications() {
   const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [jobs, setJobs] = useState<any[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchJobs();
@@ -68,11 +70,13 @@ export default function Applications() {
     if (!selectedJobId || selectedJobId === 'all') return;
 
     setLoading(true);
+    setError(null);
     try {
       const res = await api.get(`/candidates/jobs/${selectedJobId}/applications`);
       setApplications(res.data.applications || []);
     } catch (err) {
       console.error('Failed to fetch applications', err);
+      setError('Applications could not be loaded. Try again.');
     } finally {
       setLoading(false);
     }
@@ -86,7 +90,7 @@ export default function Applications() {
       setSelectedApplication(null);
     } catch (err) {
       console.error('Failed to update status', err);
-      alert('Failed to update application status');
+      window.alert('The application status could not be updated. Try again.');
     } finally {
       setUpdatingStatus(false);
     }
@@ -120,7 +124,7 @@ export default function Applications() {
       <div className="flex justify-between items-end">
         <div>
           <h2 className="text-3xl font-bold tracking-tighter text-foreground">Applications</h2>
-          <p className="text-sm text-gray-500 mt-1 font-normal">Manage candidate applications for your jobs.</p>
+          <p className="text-sm text-gray-500 mt-1 font-normal">Review intent and skills. Names stay hidden until both sides match.</p>
         </div>
         <div className="flex gap-4 items-center">
           <button
@@ -136,7 +140,7 @@ export default function Applications() {
             onChange={(e) => setSelectedJobId(e.target.value)}
             className="input-base w-64 h-11 py-0 text-sm font-medium border-gray-200 bg-white"
           >
-            <option value="all">Select a job...</option>
+            <option value="all">Select a role</option>
             {jobs.map((job) => (
               <option key={job.id} value={job.id}>
                 {job.problem_statement?.slice(0, 50)}...
@@ -149,9 +153,9 @@ export default function Applications() {
       {selectedJobId === 'all' ? (
         <div className="card-base p-20 text-center">
           <FileText className="w-16 h-16 text-gray-300 mx-auto mb-6" />
-          <h3 className="text-xl font-bold text-foreground tracking-tight mb-2">Select a Job</h3>
+          <h3 className="text-xl font-bold text-foreground tracking-tight mb-2">Select a role</h3>
           <p className="text-sm text-gray-500 max-w-md mx-auto">
-            Choose a job from the dropdown above to view and manage applications.
+            Choose a role to review applications. Candidate names stay hidden until a mutual match.
           </p>
         </div>
       ) : (
@@ -181,12 +185,24 @@ export default function Applications() {
               <RefreshCw className="w-12 h-12 text-gray-300 mx-auto mb-4 animate-spin" />
               <p className="text-gray-500">Loading applications...</p>
             </div>
+          ) : error ? (
+            <div className="card-base p-20 text-center">
+              <h3 className="text-xl font-bold text-foreground tracking-tight mb-2">Applications unavailable</h3>
+              <p className="text-sm text-gray-500 max-w-md mx-auto">{error}</p>
+              <button
+                type="button"
+                onClick={fetchApplications}
+                className="mt-6 inline-flex h-10 items-center rounded-md bg-black px-4 text-sm font-medium text-white"
+              >
+                Try again
+              </button>
+            </div>
           ) : applications.length === 0 ? (
             <div className="card-base p-20 text-center">
               <FileText className="w-16 h-16 text-gray-300 mx-auto mb-6" />
-              <h3 className="text-xl font-bold text-foreground tracking-tight mb-2">No Applications Yet</h3>
+              <h3 className="text-xl font-bold text-foreground tracking-tight mb-2">No applications yet</h3>
               <p className="text-sm text-gray-500 max-w-md mx-auto">
-                This job hasn't received any applications yet. Check back later or promote your job listing.
+                This role has no applications. Candidates appear here after they apply.
               </p>
             </div>
           ) : (
@@ -223,10 +239,14 @@ export default function Applications() {
                               {application.user.name}
                             </h3>
                             <div className="flex items-center gap-4 text-xs text-gray-500">
+                              {application.user.email ? (
                               <span className="flex items-center gap-1.5">
                                 <Mail size={12} />
                                 {application.user.email}
                               </span>
+                              ) : (
+                              <span>Identity hidden until match</span>
+                              )}
                               <span className="flex items-center gap-1.5">
                                 <Calendar size={12} />
                                 {formatDate(application.created_at)}
@@ -295,7 +315,9 @@ export default function Applications() {
                 <h2 className="text-2xl font-bold text-foreground tracking-tight mb-2">
                   {selectedApplication.user.name}
                 </h2>
-                <p className="text-sm text-gray-500 mb-2">{selectedApplication.user.email}</p>
+                <p className="text-sm text-gray-500 mb-2">
+                  {selectedApplication.user.email || "Identity hidden until match"}
+                </p>
                 <p className="text-xs text-gray-400">
                   Applied {formatDate(selectedApplication.created_at)}
                 </p>

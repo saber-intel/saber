@@ -394,7 +394,35 @@ export const getJobApplications = async (
       orderBy: { created_at: "desc" },
     });
 
-    res.json({ applications });
+    const revealed = await prisma.match.findMany({
+      where: {
+        job_id,
+        reveal_status: true,
+        candidate_id: { in: applications.map((application) => application.user_id) },
+      },
+      select: { candidate_id: true },
+    });
+    const revealedIds = new Set(revealed.map((match) => match.candidate_id));
+
+    res.json({
+      applications: applications.map((application) => {
+        const identityOpen = revealedIds.has(application.user_id);
+        return {
+          ...application,
+          identity_revealed: identityOpen,
+          user: identityOpen
+            ? application.user
+            : {
+                id: application.user.id,
+                name: "Hidden until match",
+                email: null,
+                photo_url: null,
+                intent_text: application.user.intent_text,
+                skills: application.user.skills,
+              },
+        };
+      }),
+    });
   } catch (err) {
     next(err);
   }

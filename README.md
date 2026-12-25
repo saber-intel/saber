@@ -6,7 +6,7 @@ App: [saber.sreecharandesu.in](https://saber.sreecharandesu.in)
 
 ## Run
 
-Needs Node.js 18+, PostgreSQL, and Redis.
+Needs Node.js 20+, PostgreSQL, and optionally Redis.
 
 ```bash
 cp .env.example .env
@@ -17,17 +17,29 @@ npm run dev
 
 Fill `.env` with local values. The API listens on [http://localhost:3000](http://localhost:3000). Health check: `GET /health`.
 
-Recruiter dashboard:
+If `DATABASE_URL` is missing, the API stays up and reports a configuration state instead of exiting.
+
+Recruiter site:
 
 ```bash
-cd recruiter && npm install && npm run dev
+cd recruiter
+cp .env.example .env
+npm install
+npm run dev
 ```
+
+Open [http://localhost:5173](http://localhost:5173).
+
+## Deploy
+
+Use two Vercel projects: API at the repository root, recruiter site with Root Directory `recruiter`. Settings and environment variables are in [docs/VERCEL.md](docs/VERCEL.md).
 
 ## Layout
 
 ```
 src/         API
-recruiter/   recruiter dashboard
+api/         Vercel serverless entry
+recruiter/   recruiter site
 prisma/      schema
 tests/       unit tests
 docs/        notes

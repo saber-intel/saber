@@ -1,7 +1,10 @@
 export default function Footer() {
   return (
-    <footer className="bg-white border-t border-neutral-200 py-6">
-      <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-center items-center gap-6"></div>
+    <footer className="bg-white">
+      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-sm text-neutral-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <p>Saber</p>
+        <p>Names stay hidden until both sides match.</p>
+      </div>
     </footer>
   );
 }

@@ -1,34 +1,31 @@
-import { createClient } from 'redis';
-import dotenv from 'dotenv';
+import { createClient, type RedisClientType } from "redis";
+import dotenv from "dotenv";
 
 dotenv.config();
 
 const redisUrl = process.env.REDIS_URL;
 
 if (!redisUrl) {
-    console.warn('REDIS_URL is not defined in the environment variables.');
-    if (process.env.NODE_ENV === 'production') {
-        throw new Error('REDIS_URL is required in production');
-    }
+  console.warn("REDIS_URL is not set. Cache reads and writes will be skipped.");
 }
 
-const redisClient = createClient({
-  url: redisUrl
-});
+const redisClient: RedisClientType | null = redisUrl
+  ? createClient({ url: redisUrl })
+  : null;
 
-redisClient.on('error', (err) => console.error('Redis Client Error', err));
+if (redisClient) {
+  redisClient.on("error", (err) => console.error("Redis Client Error", err));
 
-// Ensure connection is established before usage where possible, 
-// but for now, we start it globally.
-(async () => {
+  (async () => {
     if (!redisClient.isOpen) {
-        try {
-            await redisClient.connect();
-            console.log('Redis connected successfully');
-        } catch (err) {
-            console.error('Failed to connect to Redis', err);
-        }
+      try {
+        await redisClient.connect();
+        console.log("Redis connected successfully");
+      } catch (err) {
+        console.error("Failed to connect to Redis", err);
+      }
     }
-})();
+  })();
+}
 
 export default redisClient;

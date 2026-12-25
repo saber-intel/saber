@@ -10,7 +10,7 @@ export default function AdminSettings() {
   const [copied, setCopied] = useState(false);
 
   const rotateKey = async () => {
-    if (!window.confirm("Are you sure you want to rotate the AI API Key? Any service using the old key will stop working immediately.")) {
+    if (!window.confirm("Rotate the internal API key? Services using the current key will stop working.")) {
       return;
     }
 
@@ -21,7 +21,7 @@ export default function AdminSettings() {
       setCopied(false);
     } catch (err) {
       console.error('Failed to rotate AI key', err);
-      alert("Failed to rotate key. Please check your permissions.");
+      window.alert("The key could not be rotated. Confirm that you are signed in as an admin.");
     } finally {
       setLoading(false);
     }
@@ -39,7 +39,7 @@ export default function AdminSettings() {
     <div className="max-w-4xl mx-auto py-4">
       <div className="mb-8">
         <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Settings</h1>
-        <p className="mt-1 text-sm text-gray-500 font-normal">Manage your system-wide security and configuration.</p>
+        <p className="mt-1 text-sm text-gray-500 font-normal">Rotate the internal key used by scheduled jobs.</p>
       </div>
 
       <div className="card-base">
@@ -105,7 +105,7 @@ export default function AdminSettings() {
           {!keyResponse && (
             <div className="mt-8 border border-dashed border-gray-100 rounded-lg py-16 text-center text-gray-400">
               <Key size={40} className="mx-auto mb-3 opacity-20 grayscale" />
-              <p className="text-xs uppercase tracking-widest font-mono">No Active Rotations Pending</p>
+              <p className="text-xs uppercase tracking-widest font-mono">No new key to display</p>
             </div>
           )}
         </div>

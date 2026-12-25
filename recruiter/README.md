@@ -1,13 +1,10 @@
-# Saber Recruiter
+# Saber recruiter site
 
-[![CI](https://github.com/saber-intel/saber-recruiter/actions/workflows/ci.yml/badge.svg)](https://github.com/saber-intel/saber-recruiter/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+Web app for recruiters: company profile, roles, applications, and matches.
 
-React admin dashboard for the Saber recruitment platform: jobs, applications, company profile, and recruiter analytics.
+**Live:** [https://saber.sreecharandesu.in](https://saber.sreecharandesu.in)
 
-**Live:** [https://saber-admin-dashboard.vercel.app](https://saber-admin-dashboard.vercel.app)
-
-![Saber recruiter landing page](docs/screenshot.png)
+Names stay hidden until both sides match.
 
 ## Run locally
 
@@ -17,20 +14,16 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173). Point `VITE_API_BASE_URL` at a running Saber API (defaults to `http://localhost:3000`).
+Open [http://localhost:5173](http://localhost:5173). Point `VITE_API_BASE_URL` at a running Saber API.
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## Stack
+## Deploy
 
-React 19, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Recharts, Framer Motion / GSAP.
-
-## Tests
-
-No automated test suite yet. Smoke-check with `npm run build` and `npm run preview`.
+Create a Vercel project with Root Directory `recruiter`. Set the `VITE_` variables listed in `../docs/VERCEL.md`.
 
 ## License
 

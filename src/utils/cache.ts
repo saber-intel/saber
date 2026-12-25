@@ -1,10 +1,12 @@
 import redisClient from "../config/redis";
 
-// Default TTL: 6 hours (in seconds)
 const DEFAULT_TTL = 6 * 60 * 60;
 
+const cacheEnabled = () =>
+  Boolean(redisClient) && process.env.DISABLE_CACHE !== "true";
+
 export const getCache = async (key: string) => {
-  if (process.env.DISABLE_CACHE === "true") {
+  if (!cacheEnabled() || !redisClient) {
     return null;
   }
   try {
@@ -21,8 +23,10 @@ export const setCache = async (
   data: any,
   ttlSeconds: number = DEFAULT_TTL,
 ) => {
+  if (!cacheEnabled() || !redisClient) {
+    return;
+  }
   try {
-    // If ttlSeconds is passed in MS (large number), convert to seconds roughly
     if (ttlSeconds > 100000) {
       ttlSeconds = Math.floor(ttlSeconds / 1000);
     }
@@ -36,6 +40,9 @@ export const setCache = async (
 };
 
 export const deleteCache = async (key: string) => {
+  if (!cacheEnabled() || !redisClient) {
+    return;
+  }
   try {
     await redisClient.del(key);
   } catch (err) {

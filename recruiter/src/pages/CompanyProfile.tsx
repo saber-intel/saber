@@ -92,7 +92,7 @@ export default function CompanyProfile() {
                         Organization
                     </h2>
                     <p className="text-gray-500 mt-2 font-medium max-w-md leading-relaxed">
-                        Specify your organization's public identity and visual branding parameters.
+                        This is the company candidates match with. Personal names stay hidden until a mutual match.
                     </p>
                 </div>
 
@@ -221,7 +221,7 @@ export default function CompanyProfile() {
                                             className="flex items-center gap-2.5 text-black px-4 py-2 rounded-full border border-black/10 bg-gray-50"
                                         >
                                             <CheckCircle size={14} strokeWidth={3} />
-                                            <span className="text-[11px] font-extrabold uppercase tracking-wider">Sync Successful</span>
+                                            <span className="text-[11px] font-extrabold uppercase tracking-wider">Saved</span>
                                         </motion.div>
                                     )}
                                     {status === 'error' && (
@@ -232,7 +232,7 @@ export default function CompanyProfile() {
                                             className="flex items-center gap-2.5 text-red-600 px-4 py-2 rounded-full border border-red-100 bg-red-50"
                                         >
                                             <AlertCircle size={14} strokeWidth={3} />
-                                            <span className="text-[11px] font-extrabold uppercase tracking-wider">Update Rejected</span>
+                                            <span className="text-[11px] font-extrabold uppercase tracking-wider">Could not save</span>
                                         </motion.div>
                                     )}
                                 </AnimatePresence>
@@ -244,7 +244,7 @@ export default function CompanyProfile() {
                                 className="h-14 px-10 rounded-2xl bg-black text-white text-[13px] font-extrabold flex items-center gap-3 transition-all hover:bg-gray-800 hover:shadow-xl active:scale-[0.98] disabled:opacity-50"
                             >
                                 {loading ? <RefreshCw size={16} className="animate-spin" /> : <ShieldCheck size={18} strokeWidth={2.5} />}
-                                {loading ? 'Processing...' : 'Deploy Changes'}
+                                {loading ? 'Saving...' : 'Save company'}
                             </button>
                         </div>
                     </motion.form>

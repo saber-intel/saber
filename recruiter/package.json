@@ -2,7 +2,10 @@
   "name": "saber-admin-dashboard",
   "private": true,
   "version": "0.1.0",
-  "description": "Admin dashboard for the Saber recruitment platform, featuring recruiter management, analytics, and AI-powered insights.",
+  "description": "Recruiter web app for Saber. Review intent, post roles, and match without seeing names first.",
+  "engines": {
+    "node": ">=20"
+  },
   "keywords": [
     "saber",
     "admin",

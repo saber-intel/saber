@@ -1,12 +1,16 @@
 {
   "name": "saber",
   "version": "1.0.0",
-  "description": "",
+  "description": "Saber API: intent matching for candidates and recruiters.",
   "main": "index.js",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "vitest run",
     "dev": "nodemon src/server.ts",
     "build": "prisma generate && tsc",
+    "vercel-build": "prisma generate",
     "start": "node dist/server.js",
     "postinstall": "prisma generate",
     "db:clean": "ts-node scripts/db-clean.ts",
