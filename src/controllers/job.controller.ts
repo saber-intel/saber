@@ -8,6 +8,7 @@ import {
 } from "../services/email.service";
 import { getCache, setCache, deleteCache } from "../utils/cache";
 import { rankJobsForCandidate } from "../utils/matching";
+import { createMatchOnce, lockPair } from "../services/match.service";
 
 const swipeSchema = z.object({
   job_id: z.string(),
@@ -56,7 +57,7 @@ export const getFeed = async (
       !Array.isArray(user.constraints_json)
         ? (user.constraints_json as Record<string, unknown>)
         : {};
-    const { recommended, remaining } = rankJobsForCandidate(
+    const { recommended, remaining, basis } = rankJobsForCandidate(
       jobsPool,
       user.skills.map((s) => s.name),
       userConstraints,
@@ -83,6 +84,8 @@ export const getFeed = async (
     const response = {
       jobs: recommended.map((r) => formatJob(r.job)),
       all: remaining.map((job) => formatJob(job)),
+      // "constraints_only" means no job shares a skill with the candidate.
+      recommendation_basis: basis,
     };
 
     // Cache for 60 seconds
@@ -103,41 +106,40 @@ export const swipe = async (
     const { job_id, direction } = swipeSchema.parse(req.body);
     const userId = (req.user as any)?.id;
 
-    // Daily Limit Check
-    if (direction === "right") {
-      // Fetch user tier
-      const user = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { subscription_tier: true },
-      });
-
-      const tier = user?.subscription_tier || "free_tier";
-      let limit = 10; // Free Tier Default
-      if (tier === "premium") limit = 50;
-      if (tier === "pro") limit = 100;
-
-      const startOfDay = new Date();
-      startOfDay.setHours(0, 0, 0, 0);
-      const todaySwipes = await prisma.swipe.count({
-        where: {
-          user_id: userId,
-          direction: "right",
-          created_at: { gte: startOfDay },
-        },
-      });
-
-      if (todaySwipes >= limit) {
-        return res.status(429).json({
-          error: "Daily right-swipe limit reached",
-          code: "SWIPE_LIMIT_REACHED",
-          current_tier: tier,
-          limit,
-        });
-      }
-    }
+    const job = await prisma.job.findFirst({
+      where: { id: job_id, active: true },
+      select: { id: true },
+    });
+    if (!job) return res.status(404).json({ error: "Job not found" });
 
     // Transactional Logic
     const result = await prisma.$transaction(async (tx) => {
+      // One swipe at a time per candidate, so the daily limit cannot be raced.
+      await lockPair(tx, "candidate", userId);
+      await lockPair(tx, job_id, userId);
+
+      // A candidate swipe has no target_user_id, which the unique index does not cover.
+      const already = await tx.swipe.findFirst({
+        where: { user_id: userId, job_id, target_user_id: null },
+        select: { id: true },
+      });
+      if (already) return { duplicate: true as const };
+
+      if (direction === "right") {
+        const user = await tx.user.findUnique({
+          where: { id: userId },
+          select: { subscription_tier: true },
+        });
+        const tier = user?.subscription_tier || "free_tier";
+        const limit = tier === "pro" ? 100 : tier === "premium" ? 50 : 10;
+        const startOfDay = new Date();
+        startOfDay.setHours(0, 0, 0, 0);
+        const todaySwipes = await tx.swipe.count({
+          where: { user_id: userId, direction: "right", created_at: { gte: startOfDay } },
+        });
+        if (todaySwipes >= limit) return { limited: { tier, limit } };
+      }
+
       // 1. Record Swipe
       await tx.swipe.create({
         data: {
@@ -151,8 +153,12 @@ export const swipe = async (
       let matchData = null;
 
       if (direction === "right") {
-        // 2. Create Application automatically on right swipe
-        try {
+        // 2. Apply on right swipe, unless an application already exists
+        const applied = await tx.application.findUnique({
+          where: { user_id_job_id: { user_id: userId, job_id } },
+          select: { id: true },
+        });
+        if (!applied) {
           applicationData = await tx.application.create({
             data: {
               user_id: userId,
@@ -161,7 +167,6 @@ export const swipe = async (
               cover_note: null,
             },
             include: {
-              user: true,
               job: {
                 include: {
                   company: {
@@ -171,8 +176,6 @@ export const swipe = async (
               },
             },
           });
-        } catch (appErr) {
-          console.log("Application may already exist for this job");
         }
 
         // 3. Check for Match (Did Recruiter swipe me?)
@@ -185,39 +188,27 @@ export const swipe = async (
         });
 
         if (reciprocalSwipe) {
-          const explainability = {
-            match_quality: "high",
-            reason: "Mutual interest and constraint alignment.",
-          };
-
-          matchData = await tx.match.create({
-            data: {
-              candidate_id: userId as string,
-              job_id,
-              reveal_status: true,
-              explainability_json: explainability as any,
-            },
-            include: {
-              candidate: true,
-              job: { include: { company: true } },
-            },
-          });
-
-          // Update application status to 'reviewing' on match
+          matchData = await createMatchOnce(tx, userId, job_id);
           await tx.application.updateMany({
-            where: {
-              user_id: userId,
-              job_id,
-              status: "pending",
-            },
-            data: {
-              status: "reviewing",
-            },
+            where: { user_id: userId, job_id, status: "pending" },
+            data: { status: "reviewing" },
           });
         }
       }
       return { applicationData, matchData };
     });
+
+    if ("duplicate" in result) {
+      return res.status(400).json({ error: "Already swiped on this job" });
+    }
+    if ("limited" in result) {
+      return res.status(429).json({
+        error: "Daily right-swipe limit reached",
+        code: "SWIPE_LIMIT_REACHED",
+        current_tier: result.limited!.tier,
+        limit: result.limited!.limit,
+      });
+    }
 
     // 4. Send Notifications (Outside transaction)
     if (result.applicationData) {
@@ -228,8 +219,6 @@ export const swipe = async (
         sendApplicationNotification({
           companyEmail: targetEmail,
           companyName: app.job.company.name,
-          candidateName: app.user.name,
-          candidateEmail: app.user.email,
           jobTitle: app.job.problem_statement,
           coverNote: app.cover_note ?? undefined,
           applicationId: app.id,

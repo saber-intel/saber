@@ -157,6 +157,11 @@ export const enrichUserWithOnboarding = async (user: any) => {
     ...user, 
     onboarding, 
     company_id,
-    oauth_accounts: accounts 
+    // Provider tokens and raw profiles stay on the server.
+    oauth_accounts: accounts.map((acc: any) => ({
+      id: acc.id,
+      provider: acc.provider,
+      provider_user_id: acc.provider_user_id,
+    })),
   };
 };

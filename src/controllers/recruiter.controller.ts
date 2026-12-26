@@ -6,6 +6,8 @@ import { getCache, setCache, deleteCache } from "../utils/cache";
 import * as userService from "../services/user.service";
 import { sendJobOfferEmail } from "../services/email.service";
 import cloudinary from "../config/cloudinary";
+import { createMatchOnce, lockPair } from "../services/match.service";
+import { matchesAllConstraints, scoreSkillOverlap } from "../utils/matching";
 
 const uploadToCloudinary = (
   buffer: Buffer,
@@ -254,7 +256,12 @@ export const getRecruiterFeed = async (
           ),
         },
       },
-      include: { skills: true },
+      select: {
+        id: true,
+        intent_text: true,
+        constraints_json: true,
+        skills: { select: { id: true, name: true } },
+      },
       take: 40, // Fetch a manageable batch for high-speed scoring
     });
 
@@ -262,33 +269,18 @@ export const getRecruiterFeed = async (
     for (const candidate of candidates) {
       const userConstraints =
         (candidate.constraints_json as Record<string, any>) || {};
-      const candidateSkillNames = new Set(
-        candidate.skills.map((s) => s.name.toLowerCase()),
-      );
+      const candidateSkillNames = candidate.skills.map((s) => s.name);
 
       for (const job of myJobs) {
-        // 1. Constraint check
+        // Same constraint and skill rules as the candidate's job feed.
         const jobConstraints =
-          (job.constraints_json as Record<string, any>) || {};
-        let mismatch = false;
-
-        for (const key in userConstraints) {
-          if (
-            jobConstraints[key] !== undefined &&
-            jobConstraints[key] !== userConstraints[key]
-          ) {
-            mismatch = true;
-            break;
-          }
-        }
-        if (mismatch) continue;
-
-        // 2. Skill check (At least one skill should match)
-        if (job.skills_required.length > 0) {
-          const hasSkillMatch = job.skills_required.some((skill) =>
-            candidateSkillNames.has(skill.toLowerCase()),
-          );
-          if (!hasSkillMatch) continue;
+          (job.constraints_json as Record<string, unknown>) || {};
+        if (!matchesAllConstraints(userConstraints, jobConstraints)) continue;
+        if (
+          job.skills_required.length > 0 &&
+          scoreSkillOverlap(candidateSkillNames, job.skills_required) === 0
+        ) {
+          continue;
         }
 
         feed.push({
@@ -352,7 +344,7 @@ export const getSignalsOfInterest = async (
           select: {
             id: true,
             intent_text: true,
-            skills: true,
+            skills: { select: { id: true, name: true } },
           },
         },
         job: {
@@ -408,10 +400,19 @@ export const recruiterSwipe = async (
       return res.status(404).json({ error: "Job not found or unauthorized" });
     }
 
+    const candidate = await prisma.user.findFirst({
+      where: { id: candidate_id, role: "candidate" },
+      select: { id: true },
+    });
+    if (!candidate) {
+      return res.status(404).json({ error: "Candidate not found" });
+    }
+
     let matchCreated = false;
     let matchDetails: any = null;
 
     await prisma.$transaction(async (tx) => {
+      await lockPair(tx, job_id, candidate_id);
       await tx.swipe.create({
         data: {
           user_id: userId,
@@ -432,18 +433,7 @@ export const recruiterSwipe = async (
         });
 
         if (reciprocal) {
-          matchDetails = await tx.match.create({
-            data: {
-              candidate_id,
-              job_id,
-              reveal_status: true,
-              explainability_json: { reason: "Mutual match" } as any,
-            },
-            include: {
-              candidate: true,
-              job: { include: { company: true } },
-            },
-          });
+          matchDetails = await createMatchOnce(tx, candidate_id, job_id);
           matchCreated = true;
         }
       }

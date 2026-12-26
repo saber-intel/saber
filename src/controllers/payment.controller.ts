@@ -63,7 +63,6 @@ export const createOrder = async (
       plan,
       user_email: (req.user as any)?.email,
       user_name: (req.user as any)?.name,
-      user_contact: "9999999999", // Should be from profile if available
     });
   } catch (err) {
     console.error("DEBUG: createOrder failed", {
@@ -114,30 +113,19 @@ export const verifyPayment = async (
         .json({ error: "Plan does not match the paid order" });
     }
 
-    // Update Payment Status
-    await prisma.payment.update({
-      where: { id: payment.id },
-      data: {
-        status: "captured",
-        razorpay_payment_id,
-      },
-    });
-
-    // Upgrade User Tier
-    // The requirement implies these plans increase limits.
-    // If they buy 'premium', they get 50 swipes/day.
-    // If they buy 'pro', they get 100 swipes/day.
-    // We update the user's subscription_tier.
-
-    // Note: If a user is already pro and buys premium, they downgrade?
-    // Assuming upgrade logic only, or simple replacement as per "pack purchase".
-    // Since it's a tier system, we overwrite.
-
-    await prisma.user.update({
-      where: { id: userId },
-      data: {
-        subscription_tier: plan,
-      },
+    // Capture and upgrade together, and only once: a replayed verification
+    // must not overwrite a plan bought later.
+    await prisma.$transaction(async (tx) => {
+      const captured = await tx.payment.updateMany({
+        where: { id: payment.id, status: { not: "captured" } },
+        data: { status: "captured", razorpay_payment_id },
+      });
+      if (captured.count === 1) {
+        await tx.user.update({
+          where: { id: userId },
+          data: { subscription_tier: plan },
+        });
+      }
     });
 
     res.json({ success: true, message: `Upgraded to ${plan} successfully` });
