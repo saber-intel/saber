@@ -1,14 +1,8 @@
 # Saber
 
+*(Built for a hackathon and not maintained well enough.)*
+
 Saber matches candidates and recruiters by intent. Names stay hidden until both sides match.
-
-## Production
-
-| Surface | URL |
-| --- | --- |
-| Recruiter site | [https://saber.sreecharandesu.in](https://saber.sreecharandesu.in) |
-| API | [https://saber-api-backend.vercel.app](https://saber-api-backend.vercel.app) |
-| API health | [https://saber-api-backend.vercel.app/health](https://saber-api-backend.vercel.app/health) |
 
 ## Run
 
