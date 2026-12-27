@@ -5,12 +5,12 @@ Saber uses two Vercel projects from this repository.
 | Project | Root Directory | What it serves |
 | --- | --- | --- |
 | API | `.` (repository root) | Express API in `api/index.ts` |
-| Recruiter site | `recruiter` | Vite app at [saber.sreecharandesu.in](https://saber.sreecharandesu.in) |
+| Recruiter site | `recruiter` | Vite app at https://<your-recruiter-domain> |
 
 Production URLs:
 
-- Recruiter site: [https://saber.sreecharandesu.in](https://saber.sreecharandesu.in)
-- API: [https://saber-api-backend.vercel.app](https://saber-api-backend.vercel.app)
+- Recruiter site: https://<your-recruiter-domain>
+- API: https://<your-api-domain>
 
 The root `vercel.json` sends every path to the API, so keep the homepage domain on the recruiter project.
 
@@ -40,8 +40,8 @@ If required variables are missing, the API stays up. `GET /health` returns `conf
 | `DATABASE_URL` | Postgres connection string |
 | `ENCRYPTION_KEY` | 64-character hex key for field encryption |
 | `JWT_SECRET` | Session token signing secret |
-| `BASE_URL` | Public API origin: `https://saber-api-backend.vercel.app` |
-| `FRONTEND_URL` | Allowed browser origins, comma-separated. Include `https://saber.sreecharandesu.in` and local `http://localhost:5173` |
+| `BASE_URL` | Public API origin: `https://<your-api-domain>` |
+| `FRONTEND_URL` | Allowed browser origins, comma-separated. Include `https://<your-recruiter-domain>` and local `http://localhost:5173` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | GitHub OAuth |
 | `LINKEDIN_CLIENT_ID` / `LINKEDIN_CLIENT_SECRET` | LinkedIn OAuth |
@@ -100,4 +100,4 @@ If `VITE_API_BASE_URL` is missing in production, or the API reports `configurati
 4. Create the recruiter project with Root Directory `recruiter` and set the `VITE_` variables.
 5. Set `FRONTEND_URL` on the API to the recruiter origin.
 6. Register the OAuth callback on the API origin.
-7. Attach `saber.sreecharandesu.in` to the recruiter project.
+7. Attach `<your-recruiter-domain>` to the recruiter project.

@@ -456,7 +456,7 @@ Average response times (production environment):
 vercel --prod
 ```
 
-Production URL: `https://saber-api-backend.vercel.app`
+Production URL: `https://<your-api-domain>`
 
 ### Frontend (Vercel)
 
@@ -469,8 +469,8 @@ cd saber-admin-dashboard
 
 Create `.env` in dashboard directory:
 ```env
-VITE_API_BASE_URL="https://saber-api-backend.vercel.app"
-VITE_OAUTH_REDIRECT_URI="https://saber-api-backend.vercel.app/auth/oauth/callback"
+VITE_API_BASE_URL="https://<your-api-domain>"
+VITE_OAUTH_REDIRECT_URI="https://<your-api-domain>/auth/oauth/callback"
 VITE_GOOGLE_CLIENT_ID="your-google-client-id"
 VITE_GITHUB_CLIENT_ID="your-github-client-id"
 VITE_LINKEDIN_CLIENT_ID="your-linkedin-client-id"
@@ -481,7 +481,7 @@ VITE_LINKEDIN_CLIENT_ID="your-linkedin-client-id"
 vercel --prod
 ```
 
-Production URL: `https://saber.sreecharandesu.in`
+Production URL: `https://<your-recruiter-domain>`
 
 ---
 
@@ -556,9 +556,9 @@ This project is licensed under the MIT License.
 
 For issues, questions, or feature requests, please open an issue on GitHub.
 
-**Recruiter site:** [https://saber.sreecharandesu.in](https://saber.sreecharandesu.in)
+**Recruiter site:** https://<your-recruiter-domain>
 
-**API Health:** [https://saber-api-backend.vercel.app/health](https://saber-api-backend.vercel.app/health)
+**API Health:** https://<your-api-domain>/health
 
 ---
 
