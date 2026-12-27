@@ -23,6 +23,8 @@ npm run dev
 
 Fill `.env` with local values. The API listens on [http://localhost:3000](http://localhost:3000). Health check: `GET /health`.
 
+`npm test` runs the unit tests. Set `TEST_DATABASE_URL` to a disposable database (after `npx prisma db push` against it) to also run the anonymity and mutual-match tests, which truncate its tables. Set `ADMIN_EMAILS` to choose who becomes an admin.
+
 If `DATABASE_URL` is missing, the API stays up and reports a configuration state instead of exiting.
 
 Recruiter site:

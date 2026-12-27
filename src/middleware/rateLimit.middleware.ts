@@ -3,7 +3,8 @@ import { Request, Response } from "express";
 
 // Helper to identify trusted system requests
 const isTrustedSystem = (req: Request) => {
-  return req.header("X-API-KEY") === process.env.AI_INTERNAL_API_KEY;
+  const key = process.env.AI_INTERNAL_API_KEY;
+  return Boolean(key) && req.header("X-API-KEY") === key;
 };
 
 // Global Limiter

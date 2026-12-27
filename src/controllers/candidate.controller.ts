@@ -6,6 +6,15 @@ import {
   sendStatusUpdateEmail,
 } from "../services/email.service";
 
+const publicCompany = {
+  id: true,
+  name: true,
+  website: true,
+  verified: true,
+  logo_url: true,
+  cover_image_url: true,
+} as const;
+
 // ==========================================
 // BOOKMARKS
 // ==========================================
@@ -28,7 +37,7 @@ export const getBookmarks = async (
       include: {
         job: {
           include: {
-            company: true,
+            company: { select: publicCompany },
           },
         },
       },
@@ -72,7 +81,7 @@ export const createBookmark = async (
       },
       include: {
         job: {
-          include: { company: true },
+          include: { company: { select: publicCompany } },
         },
       },
     });
@@ -135,7 +144,7 @@ export const getApplications = async (
       include: {
         job: {
           include: {
-            company: true,
+            company: { select: publicCompany },
           },
         },
       },
@@ -156,16 +165,6 @@ export const createApplication = async (
   try {
     const { job_id, cover_note } = applicationSchema.parse(req.body);
     const userId = (req.user as any)?.id;
-
-    // Get user details
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { name: true, email: true },
-    });
-
-    if (!user) {
-      return res.status(404).json({ error: "User not found" });
-    }
 
     // Check if job exists and is active
     const job = await prisma.job.findUnique({
@@ -210,7 +209,7 @@ export const createApplication = async (
       },
       include: {
         job: {
-          include: { company: true },
+          include: { company: { select: publicCompany } },
         },
       },
     });
@@ -221,8 +220,6 @@ export const createApplication = async (
       sendApplicationNotification({
         companyEmail: targetEmail,
         companyName: job.company.name,
-        candidateName: user.name,
-        candidateEmail: user.email,
         jobTitle: job.problem_statement,
         coverNote: cover_note,
         applicationId: application.id,
@@ -328,6 +325,11 @@ export const updateApplicationStatus = async (
       },
     });
 
+    const match = await prisma.match.findFirst({
+      where: { job_id: updated.job_id, candidate_id: updated.user_id, reveal_status: true },
+      select: { id: true },
+    });
+
     // Send email notification to candidate
     sendStatusUpdateEmail({
       candidateEmail: updated.user.email,
@@ -340,7 +342,11 @@ export const updateApplicationStatus = async (
       console.error("Failed to send status update email:", err),
     );
 
-    res.json({ application: updated, message: "Application status updated" });
+    const { user, ...visible } = updated;
+    res.json({
+      application: match ? updated : visible,
+      message: "Application status updated",
+    });
   } catch (err) {
     next(err);
   }

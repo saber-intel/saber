@@ -34,16 +34,19 @@ export function scoreSkillOverlap(
   requiredSkills: Iterable<string>,
 ): number {
   const userSkillNames = new Set(
-    [...userSkills].map((s) => s.toLowerCase()),
+    [...userSkills].map((s) => s.trim().toLowerCase()),
   );
+  // Each required skill counts once, however often the job lists it.
+  const required = new Set([...requiredSkills].map((s) => s.trim().toLowerCase()));
   let score = 0;
-  for (const skill of requiredSkills) {
-    if (userSkillNames.has(skill.toLowerCase())) score += 1;
+  for (const skill of required) {
+    if (userSkillNames.has(skill)) score += 1;
   }
   return score;
 }
 
 export type ScoredJob<T> = { job: T; score: number };
+export type RecommendationBasis = "skill_overlap" | "constraints_only";
 
 /**
  * Split scored constraint-matching jobs into recommended vs remaining.
@@ -52,15 +55,17 @@ export type ScoredJob<T> = { job: T; score: number };
 export function splitRecommended<T>(
   constraintMatches: ScoredJob<T>[],
   fallbackCount = 15,
-): { recommended: ScoredJob<T>[]; remaining: T[] } {
+): { recommended: ScoredJob<T>[]; remaining: T[]; basis: RecommendationBasis } {
   const sorted = [...constraintMatches].sort((a, b) => b.score - a.score);
   let splitIndex = sorted.filter((m) => m.score > 0).length;
+  const basis: RecommendationBasis = splitIndex > 0 ? "skill_overlap" : "constraints_only";
   if (splitIndex === 0 && sorted.length > 0) {
     splitIndex = Math.min(sorted.length, fallbackCount);
   }
   return {
     recommended: sorted.slice(0, splitIndex),
     remaining: sorted.slice(splitIndex).map((m) => m.job),
+    basis,
   };
 }
 
@@ -84,7 +89,7 @@ export function rankJobsForCandidate<T extends FeedJob>(
   userSkills: Iterable<string>,
   userConstraints: ConstraintMap,
   fallbackCount = 15,
-): { recommended: ScoredJob<T>[]; remaining: T[] } {
+): { recommended: ScoredJob<T>[]; remaining: T[]; basis: RecommendationBasis } {
   const constraintMatches: ScoredJob<T>[] = [];
   const nonMatches: T[] = [];
 
@@ -98,12 +103,13 @@ export function rankJobsForCandidate<T extends FeedJob>(
     }
   }
 
-  const { recommended, remaining } = splitRecommended(
+  const { recommended, remaining, basis } = splitRecommended(
     constraintMatches,
     fallbackCount,
   );
   return {
     recommended,
     remaining: [...remaining, ...nonMatches],
+    basis,
   };
 }

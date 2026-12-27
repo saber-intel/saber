@@ -89,8 +89,6 @@ export const sendJobOfferEmail = async ({
 interface ApplicationNotificationEmail {
   companyEmail: string;
   companyName: string;
-  candidateName: string;
-  candidateEmail: string;
   jobTitle: string;
   coverNote?: string;
   applicationId: string;
@@ -99,8 +97,6 @@ interface ApplicationNotificationEmail {
 export const sendApplicationNotification = async ({
   companyEmail,
   companyName,
-  candidateName,
-  candidateEmail,
   jobTitle,
   coverNote,
   applicationId,
@@ -145,14 +141,6 @@ export const sendApplicationNotification = async ({
             </div>
 
             <div style="background: #0a0a0a; border: 1px solid #1a1a1a; padding: 24px; border-radius: 8px; margin-bottom: 24px;">
-                <div class="info-row">
-                    <span class="info-label">Candidate Name</span>
-                    <span class="info-value">${candidateName}</span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Email</span>
-                    <span class="info-value">${candidateEmail}</span>
-                </div>
                 <div class="info-row" style="border-bottom: none;">
                     <span class="info-label">Application ID</span>
                     <span class="info-value">${applicationId.slice(0, 12).toUpperCase()}</span>
@@ -173,7 +161,7 @@ export const sendApplicationNotification = async ({
             }
 
             <p class="message">
-                Review the candidate's full profile and technical signals in your SABER dashboard.
+                Review their intent and skills in your SABER dashboard. Their name stays hidden until you both match.
             </p>
             <a href="${config.recruiterFrontendUrl}/admin" class="btn">VIEW APPLICATION</a>
             <div class="footer">
@@ -188,7 +176,7 @@ export const sendApplicationNotification = async ({
     await transporter.sendMail({
       from: `"SABER Applications" <${process.env.EMAIL_USER}>`,
       to: companyEmail,
-      subject: `New Application: ${candidateName} applied to ${jobTitle}`,
+      subject: `New application for ${jobTitle}`,
       html: htmlTemplate,
     });
     logger.info(`Application notification sent to ${companyEmail}`);

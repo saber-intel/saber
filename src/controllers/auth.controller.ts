@@ -96,8 +96,12 @@ export const handleOAuthCallback = async (
 
     const user = await userService.findOrCreateUserConfirmingIdentity(profile);
 
-    // Check for hardcoded admin email - THIS IS A SIMPLE OVERRIDE
-    if (user.email === "admin@saber.so" && user.role !== "admin") {
+    // Admins are named by the deployment, never by a built-in address.
+    const adminEmails = (process.env.ADMIN_EMAILS || "")
+      .split(",")
+      .map((email) => email.trim().toLowerCase())
+      .filter(Boolean);
+    if (adminEmails.includes(user.email.toLowerCase()) && user.role !== "admin") {
       await prisma.user.update({
         where: { id: user.id },
         data: { role: "admin" },
