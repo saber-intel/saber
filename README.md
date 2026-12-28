@@ -1,7 +1,5 @@
 # Saber
 
-*(Built for a hackathon and not maintained well enough.)*
-
 Saber matches candidates and recruiters by intent. Names stay hidden until both sides match.
 
 ## Run
