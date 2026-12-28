@@ -6,9 +6,17 @@ on:
   pull_request:
     paths: ["recruiter/**", ".github/workflows/recruiter.yml"]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: recruiter
