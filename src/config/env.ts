@@ -72,12 +72,26 @@ export const validateEnv = () => {
   return status;
 };
 
+// Production recruiter frontend. Always trusted so a missing or stale
+// FRONTEND_URL on the API deployment cannot lock it out.
+export const TRUSTED_FRONTEND_ORIGINS = ["https://saber.sreecharandesu.in"];
+
+export function getAllowedOrigins(
+  frontendUrl: string | undefined = process.env.FRONTEND_URL,
+): string[] {
+  const configured = frontendUrl
+    ? frontendUrl
+        .split(",")
+        .map((origin) => origin.trim().replace(/\/+$/, ""))
+        .filter(Boolean)
+    : ["http://localhost:5173", "http://127.0.0.1:5173"];
+  return [...new Set([...TRUSTED_FRONTEND_ORIGINS, ...configured])];
+}
+
 export const config = {
   port: process.env.PORT || 3000,
   baseUrl: process.env.BASE_URL || "http://localhost:3000",
-  allowedOrigins: process.env.FRONTEND_URL
-    ? process.env.FRONTEND_URL.split(",").map((origin) => origin.trim())
-    : ["http://localhost:5173", "http://127.0.0.1:5173"],
+  allowedOrigins: getAllowedOrigins(),
   candidateFrontendUrl:
     process.env.CANDIDATE_FRONTEND_URL ||
     process.env.FRONTEND_URL?.split(",")[0]?.trim() ||

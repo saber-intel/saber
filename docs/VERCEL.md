@@ -41,7 +41,7 @@ If required variables are missing, the API stays up. `GET /health` returns `conf
 | `ENCRYPTION_KEY` | 64-character hex key for field encryption |
 | `JWT_SECRET` | Session token signing secret |
 | `BASE_URL` | Public API origin: `https://<your-api-domain>` |
-| `FRONTEND_URL` | Allowed browser origins, comma-separated. Include `https://<your-recruiter-domain>` and local `http://localhost:5173` |
+| `FRONTEND_URL` | Allowed browser origins, comma-separated. Include `https://<your-recruiter-domain>` and local `http://localhost:5173`. `https://saber.sreecharandesu.in` is always allowed by code. |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | GitHub OAuth |
 | `LINKEDIN_CLIENT_ID` / `LINKEDIN_CLIENT_SECRET` | LinkedIn OAuth |
