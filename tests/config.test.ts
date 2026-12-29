@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { getConfigStatus } from "../src/config/env";
+import { getAllowedOrigins, getConfigStatus } from "../src/config/env";
 
 const KEYS = [
   "DATABASE_URL",
@@ -56,5 +56,21 @@ describe("getConfigStatus", () => {
     const status = getConfigStatus();
     expect(status.ready).toBe(true);
     expect(status.missing).toEqual([]);
+  });
+});
+
+describe("getAllowedOrigins", () => {
+  it("always includes the production frontend", () => {
+    expect(getAllowedOrigins("https://other.example.com/")).toEqual([
+      "https://saber.sreecharandesu.in",
+      "https://other.example.com",
+    ]);
+    expect(getAllowedOrigins(undefined)).toContain(
+      "https://saber.sreecharandesu.in",
+    );
+  });
+
+  it("does not allow arbitrary origins", () => {
+    expect(getAllowedOrigins("")).not.toContain("https://evil.example.com");
   });
 });
